@@ -120,9 +120,17 @@ Amazon Elastic Compute Cloud reduces the time required to obtain and boot new se
 * Launched from templates stored in S3 so a little slower to launch
 
 ### Metadata
-* curl http://169.254.169.254/meta-data
-* Userdata can be used to bootstrap EC2 instances
-    * To view the bootstrap script curl http://169.254.169.254/latest/user-data
+* Instance Metadata Service (IMDS) provides instance-specific configuration and temporary credentials at `http://169.254.169.254`
+* IMDSv2 is session-oriented and should be required for EC2 instances
+* Obtain a session token with a PUT request and set the token TTL:
+    * `TOKEN=$(curl -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 21600" "http://169.254.169.254/latest/api/token")`
+* Use the token for subsequent metadata and user-data requests:
+    * `curl -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data"`
+    * `curl -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/user-data"`
+* IMDSv2 protects against common SSRF and open-proxy metadata access; keep the hop limit at 1 when possible
+* Require IMDSv2 in the launch template or instance settings, and monitor or deny IMDSv1 fallback
+* Instance roles and instance profiles are the recommended way to provide temporary AWS credentials to applications
+* Do not place secrets or credentials in user data; user data is visible through metadata and should not contain sensitive values
 
 ### Placement Groups
 * Clustered placement groups
