@@ -1,4 +1,23 @@
 # AWS Solution Architect - Associate
+
+## SAA-C03 Exam Alignment
+AWS Certified Solutions Architect - Associate (SAA-C03), Exam Guide Revision 1.1, published October 29, 2026.
+
+Exam format:
+* 65 questions: 50 scored and 15 unscored
+* 130 minutes
+* Minimum passing score: 720
+* Multiple-choice or multiple-response questions
+* No penalty for guessing
+
+Content domains:
+* Domain 1: Design Secure Architectures - 30%
+* Domain 2: Design Resilient Architectures - 26%
+* Domain 3: Design High-Performing Architectures - 24%
+* Domain 4: Design Cost-Optimized Architectures - 20%
+
+The exam is scenario-based. Start by identifying security, availability, performance, recovery, and cost requirements, then select the AWS services and configurations that satisfy them.
+
 ## AWS Global Infrastructure
 * An Availability Zone (AZ) is one or more discrete data centers, each with redundant power, networking and connectivity housed in separate facilities
 * A Region is a physical location in the world which consists of two or more Availability Zones (AZ)
@@ -32,14 +51,17 @@
 * Managed policies are created by AWS and cannot be edited
 * Custom policies can be created
 * Inline policies are attached directly to the user
+* IAM Identity Center provides centralized workforce identity and permission sets across AWS accounts
+* Organizations use service control policies (SCPs) to set permission guardrails for member accounts
+* Resource-based policies can grant access across accounts; identity policies and resource policies must both allow actions where applicable
+* Use the principle of least privilege and role-based access; protect root credentials and require MFA
 
 ## Cognito
 Decentralized managed authentication system for your mobile, desktop or web application
-* User pools allows users to authenticate using an OAuth iDP (identity Provider) e.g. Google to give access to your web applications
+* User pools allow users to authenticate using an identity provider (IdP), such as Google, before granting access to applications
     * Uses JWT to persist authentication
 * Identity pools provide temporary AWS credentials to access services e.g. S3
-* Cognito Sync can sync user data across multiple devices (based on SNS)
-* Web Identity Federation exchanges identity and security information between th iDP and the application
+* Web identity federation exchanges identity and security information between the IdP and the application
 * OIDC is a type of identity provider which uses OAuth
 * SAML is a type of identity provider which is used for SSO (Single Sign-on)
 
@@ -48,6 +70,8 @@ Amazon Elastic Compute Cloud reduces the time required to obtain and boot new se
 * Termination protection is off by default
 * Root EBS is removed automatically by default on instance termination
 * An instance profile attaches a role to an instance and allows it to perform tasks against AWS devices based on access
+* Choose an instance family and size based on CPU, memory, storage, network, and acceleration requirements
+* EC2 Hibernation can preserve in-memory state for faster restart when supported
 
 ### Pricing Options
 * On Demand - pay a fixed rate by the hour no commitment
@@ -56,16 +80,15 @@ Amazon Elastic Compute Cloud reduces the time required to obtain and boot new se
     * Applications still in testing
 * Reserved - provides a capacity reservation with a big discount over a period of typically 1 or 3 years
     * Predictable and steady usage applications
-    * Can be converted to different instance types
-        * Can only change to larger
-* Spot - enables you to bid whatever price with even greater savings if your needs are flexible. Price is driven by market
+    * Standard and Convertible Reserved Instances have different exchange and modification flexibility
+* Spot - provides unused EC2 capacity at substantial discounts
     * Require applications with flexible start and end times
     * Must be interruptible
     * Lowest cost
     * Great for large capacity
-    * Terminated when the market price goes above your bid price
-    * When Amazon terminates the instance then you are not charged for the partial hour
-    * When you terminate the instance you are charged for the usage
+    * EC2 interrupts instances when capacity or constraints require it
+    * AWS sends a Spot interruption notice before an interruption
+    * Handle interruption gracefully; do not use Spot for workloads that cannot tolerate interruption
 * Dedicated - Your own hosts but comes at a premium price
     * Good for regulatory requirements that do not allow for multi-tenant virtualization
 * Savings Plan
@@ -92,7 +115,6 @@ Amazon Elastic Compute Cloud reduces the time required to obtain and boot new se
 * Not persistent (ephemeral)
 * Not for long term data
 * Data is deleted when terminated (no stop option)
-* Cannot attach EBS volumes during launch only after launch
 * Cannot be stopped
 * If the virtualization host fails your VM and instance store data are lost to termination
 * Launched from templates stored in S3 so a little slower to launch
@@ -153,6 +175,8 @@ Allows organizations to create and manage catalogs of IT services that are appro
 * Cool down period ensures that the autoscaling policy does not take further action during this time window to prevent thrashing
 * Use lifecycle hooks to put instances in a wait state so you can perform custom activities before terminating an instance. Default time is 1 hour
 * You can specify a base number of EC2 instances using On-Demand or Reserved Instances and then scale out using Spot instances
+* AWS Auto Scaling can manage scaling across multiple scalable resources and application components
+* Use dynamic scaling for changing demand and predictive scaling when demand patterns are known
 
 ## EBS
 Elastic Block Storage that is attached to EC2 instances
@@ -208,7 +232,7 @@ Elastic Block Storage that is attached to EC2 instances
     * Network Usage
     * Status Checks
 * Memory usage and disk space utilization are not included by default and require CloudWatch Agent installation
-* CloudWatch Events / Event Bridge enable you to respond to state changes in AWS resources
+* Amazon EventBridge enables event-driven responses to AWS resource state changes and third-party events
     * You can use lambda functions to respond to the state changes
 * CloudWatch Logs used to aggregate, monitor and store logs
     * Requires an agent installed to send the logs
@@ -216,6 +240,9 @@ Elastic Block Storage that is attached to EC2 instances
     * Logs are stored in log groups. A log group is a group of log streams that share the same retention, monitoring, and access control settings. You can define log groups and specify which streams to put into each group. There is no limit on the number of log streams that can belong to one log group. 
     * You can stream custom logs. A log stream is a sequence of log events that share the same source. Each separate source of logs in CloudWatch Logs makes up a separate log stream.
 * Use scripts or CloudWatch Agent to send custom metrics
+* CloudWatch Logs supports centralized aggregation, metric filters, alarms, and retained log management
+* Amazon EventBridge uses event buses and rules to route AWS service events and SaaS events to targets
+* AWS X-Ray provides distributed tracing and service maps for analyzing application latency and errors
 
 ## CloudTrail
 Monitor API calls and actions made on an AWS account
@@ -254,6 +281,12 @@ Load Balancers spread load across resources to provide services. The ELB does no
     * Can handle UDP traffic
     * Layer 4
     * Has no rules capability
+* Gateway Load Balancer (GWLB)
+    * Operates at Layer 3 and distributes traffic to third-party or AWS virtual appliances
+    * Best for transparent network inspection, firewalls, and intrusion detection
+* Select ALB for HTTP/HTTPS path, host, or header routing
+* Select NLB for TCP/UDP connections, static IP addresses, or ultra-low latency
+* Select GWLB to insert or scale a network appliance in a traffic inspection path
 * Classic Load Balancer (being deprecated)
     * Not recommended for use
     * Sticky sessions
@@ -273,9 +306,10 @@ Load Balancers spread load across resources to provide services. The ELB does no
 * Can be shared across multiple EC2 instances in the same VPC
 * Scale to petabytes
 * Thousands of concurrent connections
-* Block based storage
+* File-based, POSIX-compatible storage
 * Read after write consistency
 * EC2 security group must allow NFS access to the EFS security group to mount the shared 
+* Storage classes and lifecycle policies can move infrequently accessed data to lower-cost tiers
 
 ## FSx for Windows File Server
 Provides fully managed shared storage built on Windows server
@@ -292,7 +326,7 @@ Cheap, serverless, and autoscaling compute service where you upload your code an
 * Lambda Languages
     * C#, Node.js, Go, Java, Python, Ruby, Powershell
 * Lambda Triggers
-    * API Gateway, IoT, Alexa Skills, Alexa Smart Home, CloudFront, CloudWatch Events, CloudWatch Logs, CodeCommit, Kinesis, Cognito Sync, S3, SNS, SQS, DynamoDB
+    * API Gateway, EventBridge, CloudWatch Logs, Kinesis, S3, SNS, SQS, DynamoDB Streams, ALB, and other supported event sources
 * Each call invokes a new Lambda function (1 event = 1 function)
 * Lambda functions can trigger other Lambda function(s)
 * Good for short running tasks
@@ -300,11 +334,10 @@ Cheap, serverless, and autoscaling compute service where you upload your code an
     * Number of requests
     * Duration of execution
     * Memory assigned
-* Default Limits
-    * Function cannot run for more than 15 minutes
-    * /tmp up to 500MB
-    * Memory 3008MB
-    * Default is to run with No VPC with VPC you lose internet access. Must be in VPC to interact with things only in a VPC
+* Limits
+    * A function can run for up to 15 minutes
+    * Size ephemeral storage and memory as needed within current service quotas
+    * Lambda in a VPC needs NAT gateways or endpoints for internet or AWS private-network access as appropriate
 * No servers
 * Period of delay during the cold start (server startup and code copy). Pre-Warm to workaround
 * Continuous scaling out
@@ -331,7 +364,7 @@ Logical datacenter in AWS
 * Default NACL allows everything
 * Can use one NACL for multiple subnets
 * Subnet must have exactly 1 NACL assigned, the default is assigned if none is added
-* Rules are evaluted in numerical order (lowest first)
+* Rules are evaluated in numerical order (lowest first)
 * Separate inbound and outbound rules
 * Has DENY rule which security groups lack
 * Network Access Control Lists (NACLs) are stateless (must open ports explicitly, remember ephemeral ports)
@@ -340,9 +373,8 @@ Logical datacenter in AWS
 
 ### Security Groups
 * Acts as a firewall at the instance level
-* Up to 16 per ENI (default 5)
-    * 60 inbound and 60 outbound rules per security group
-    * 10000 security groups per region (default 2500)
+* A network interface can reference multiple security groups
+* Security group rules are allow rules only
 * Can allow IP, IP range or another security group
 * All outbound allowed by default except when programmatically created
 * All inbound blocked by default (no rule)
@@ -356,7 +388,7 @@ Logical datacenter in AWS
 * EC2 instances have public and private address
 
 ### VPC flow logs 
-* Allow you to capture the traffic sent and recieved by NIC within the VPC
+* Allow you to capture the traffic sent and received by a network interface within the VPC
 * Stores the source and destination IP addresses
 * Can be done at VPC, subnet or NIC level
 * Cannot tag flow log
@@ -379,6 +411,12 @@ Logical datacenter in AWS
 * Instance size is determined by traffic processed
 * Must have a path from private subnet to NAT instance to get out
 
+### NAT Gateways
+* AWS-managed NAT for private subnets
+* Place one NAT gateway in a public subnet in each AZ for high availability
+* NAT gateways are zonal; no cross-AZ failover dependency is preferable for resilient designs
+* A NAT gateway incurs data processing and hourly charges, while interface and gateway VPC endpoints can reduce traffic costs
+
 ### Bastion Hosts / Jump Boxes
 * Used to securely administer EC2 instances in private subnets via SSH / RDP
 * Must be hardened
@@ -396,6 +434,7 @@ Logical datacenter in AWS
         * Free
         * Route table entry
         * Supports with S3 and DynamoDB
+* AWS PrivateLink provides private IP connectivity to supported AWS services and customer applications
 
 ## Direct Connect
 Dedicated network line from on premise / co-location to AWS
@@ -404,6 +443,9 @@ Dedicated network line from on premise / co-location to AWS
 * Increases bandwidth
 * 1GBps - 10GBps
 * Takes time to implement the circuit
+* Use redundant Direct Connect locations and/or a VPN for resilient production connectivity
+* Site-to-Site VPN provides encrypted connectivity over the internet and is faster to deploy
+* Direct Connect is for private, higher-capacity, or more predictable network transport, not inherently internet encryption
 
 ## S3
 ### 101
@@ -414,8 +456,7 @@ Key value based object store
 * Files are stored in buckets
 * File names are the keys and the file data are the objects
 * S3 bucket names are universal. That is they must be unique globally
-* New object creation is strongly consistent
-* Deletes and overwrites of objects are eventually consistent
+* S3 provides strong read-after-write consistency for objects and listings after successful writes and deletes
 
 ### Buckets
 * Universal namespace
@@ -437,17 +478,22 @@ Key value based object store
         * Durability 99.999999999% (11 9's)
         * Single AZ
         * Paid retrieval
+    * S3 Glacier Instant Retrieval: archive storage with millisecond retrieval
+    * S3 Glacier Flexible Retrieval: minutes to hours for retrieval
+    * S3 Glacier Deep Archive: lowest-cost archive storage for long-lived infrequently accessed data
+    * S3 on Outposts: object storage for AWS Outposts workloads
 * Control access to buckets with either bucket ACL or bucket policy (JSON granular)
 * By default buckets are private and all objects stored inside them are private
 * Delete markers are replicated
 * Deleting individual versions or delete markers will not be replicated
-* You cannot replicate to multiple buckets or use a daisy chain
 * Presigned URL are created with the CLI and grant temporary timed access to an object or objects
 
 ### Cross Region Replication
 * Versioning must be enabled on source and target
 * Regions must be unique
-* Files existing in the bucket are not replicated automatically just new or updated files
+* Replicates new and updated objects after rules are enabled
+* Replication Time Control can provide predictable replication time for eligible objects
+* Use S3 Batch Replication to replicate existing objects or retry objects that previously failed
 
 ### Versioning
 * Stores all version of an object (including all writes even if you delete the object)
@@ -463,10 +509,9 @@ Key value based object store
 ### Lifecycle Management
 * Can be used in conjunction with versioning
 * Can be applied to current and previous versions
-* Following actions can be done immediately
-    * Transition to Standard - Infrequent Access storage class after 30 days
-    * Transition to Glacier storage class 30 days after Infrequent Access if relevant
-    * Permanently delete
+* Transition rules use minimum storage duration and object size constraints for the target storage class
+* Storage classes include S3 Standard-IA, One Zone-IA, Intelligent-Tiering, Glacier Instant Retrieval, Glacier Flexible Retrieval, and Glacier Deep Archive
+* Lifecycle rules can expire current objects or permanently delete noncurrent versions and incomplete multipart uploads
 
 ### Transfer Acceleration
 * Uses CloudFront Edge locations to speed up file transfers with S3
@@ -492,31 +537,40 @@ Key value based object store
     * In Transit
         * SSL/TLS
 
-### Glacier
-#### S3 - Glacier
-User to archive (backup) data with paid retrieval
-* 30 days after IA or 1 day after S3
-* Takes minutes to hours to retrieve data
-* Retrieval types
-    * Expedited (1 - 5 minutes)
-    * Standard / Vault Lock (3 - 5 hours)
-    * Bulk (5 - 12 hours)
-
-#### S3 - Glacier Deep Archive
-* Super cheap
-* Retrieval time of 12 hours
+### S3 Glacier
+* Glacier Instant Retrieval provides millisecond retrieval for archive data that is rarely accessed
+* Glacier Flexible Retrieval offers Expedited, Standard, and Bulk retrieval options
+* Glacier Deep Archive provides the lowest-cost storage with retrieval measured in hours
 
 ## Athena
 Interactive query service that makes it easy to analyze data in Amazon S3 using standard SQL. Simply point to your data in Amazon S3, define the schema, and start querying using standard SQL.
 * Serverless
 * Process unstructured, semi-structured and unstructured data
     * CSV, JSON, Avro, Apache Parquet and Apache ORC
-* Integrates with QuickSight for visualization
+* Integrates with Amazon Quick for visualization
 * Best for when data is in S3 and you do not want to manage infrastructure
 
 ## Glue
 Serverless data integration service that makes it easy to discover, prepare, and combine data for analytics, machine learning, and application development
 * Supports data in other services e.g. Aurora, RDS MySQL, RDS Oracle, RDS PostgreSQL, RDS SQL Server, RedShift, DynamoDB and S3
+* Use AWS Glue Data Catalog for metadata discovery and AWS Glue jobs or crawlers to prepare data for analytics
+
+## AWS Lake Formation
+Centralized permissions and governance for data lakes stored primarily in Amazon S3
+* Integrates with the AWS Glue Data Catalog
+* Supports column-, row-, and table-level access controls for compatible analytics engines
+* Use for governed data lake access instead of maintaining separate, inconsistent S3 and database policies
+
+## Amazon EMR and AWS Batch
+* Amazon EMR runs managed Hadoop, Spark, Hive, Presto, and other big-data frameworks
+* Use EMR for large-scale distributed processing of data on EC2 or serverless compute
+* AWS Batch efficiently schedules and runs many containerized batch jobs and can dynamically provision EC2 or Fargate capacity
+* Use Batch for job scheduling and dependency management; use EMR for big-data processing frameworks
+
+## Amazon Managed Streaming for Apache Kafka (MSK)
+* Managed Apache Kafka clusters for event streaming and decoupling applications
+* Use MSK when an application requires Kafka APIs or cannot be migrated directly to Kinesis
+* Amazon Kinesis is AWS-native and simpler to operate; MSK is appropriate for existing Kafka ecosystems
 
 ## Storage Gateway
 Connects an on-premises software appliance (Virtual Machine supporting VMware ESXi or Microsoft Hyper-V) with cloud-based storage.
@@ -530,8 +584,23 @@ Connects an on-premises software appliance (Virtual Machine supporting VMware ES
 ## Datasync
 Secure, online service that automates and accelerates moving data between on premises and AWS storage servics. Can copy between NFS, SMB, Hadoop, Snowcone, S3, EFS, FSx and FSx Lustre
 
+## AWS Backup
+Centralized backup service for supported AWS resources
+* Supports backup policies, schedules, retention, cross-account and cross-Region copies, and centralized monitoring
+* Use backup vault policies and encryption to protect recovery points
+
+## Disaster Recovery
+Choose a strategy based on recovery time objective (RTO), recovery point objective (RPO), cost, and operational complexity
+* Backup and restore: lowest cost, longest recovery time
+* Pilot light: core systems remain running while most environment components are restored
+* Warm standby: a reduced-scale but fully functional environment runs continuously
+* Multi-site active-active: highest availability and shortest recovery time, with higher cost and complexity
+* RPO defines the maximum acceptable data loss measured backward in time
+* RTO defines the maximum acceptable time for recovery after a disruption
+* Route 53 health checks, replication, backups, and infrastructure automation determine whether the measured RPO and RTO can be met
+
 ## Elastic Beanstalk
-Select a platform for your code, upload it (zip file including the .config files in the .ebextensions folder) and it runs with little worry for developers about the infrastructure. Not recommended for "Production" use by AWS
+Select a platform for your code, upload it (zip file including the .config files in the .ebextensions folder) and AWS provisions and operates the application infrastructure
 * Based on CloudFormation
 * Use S3 if application code exceeds 512MB
 * Provisions
@@ -560,6 +629,48 @@ Provides
 * Token
 Sequence of events
 * User -> Application -> Identity Broker -> Identity Store (LDAP) -> AWS STS -> Application -> AWS Service -> AWS IAM -> Temporary access to AWS service
+
+## AWS Secrets Manager
+Stores, rotates, retrieves, and manages application secrets
+* Integrates with IAM for fine-grained access control
+* Supports rotation for supported AWS and custom database credentials
+* Prefer Secrets Manager for secrets that require management and rotation; use Systems Manager Parameter Store for parameter configuration and lower-cost secret storage options
+
+## AWS KMS
+Creates and controls cryptographic keys used to protect AWS resources and application data
+* AWS managed keys simplify common service encryption use cases
+* Customer managed keys provide key policies, grants, rotation, and auditability
+* Envelope encryption encrypts data with a data key that is encrypted by a KMS key
+* Resource permissions alone are insufficient; both the IAM policy and key policy must allow an action when required
+
+## AWS Certificate Manager (ACM) and TLS
+* ACM provisions, manages, renews, and deploys public or private TLS certificates for supported AWS services
+* Use ACM certificates with supported load balancers, CloudFront, API Gateway, and other integrated services
+* TLS protects data in transit; configure applications and endpoints to redirect HTTP to HTTPS and require modern protocols
+* DNS validation is preferred for most public certificates because it supports automation and renewal
+
+## AWS CloudHSM
+* Provides single-tenant, customer-managed hardware security modules
+* Use when applications require dedicated HSMs or cryptographic keys outside KMS-managed key stores
+* AWS KMS is generally simpler for AWS-native encryption; CloudHSM is appropriate for compliance or application requirements that KMS cannot meet
+
+## AWS Directory Service
+* AWS Managed Microsoft AD supports managed Active Directory domains and directory-aware applications
+* AD Connector forwards directory requests to an existing on-premises Active Directory
+* Simple AD is a low-cost standalone directory for basic use cases
+* Use IAM Identity Center or IAM roles to provide federated access rather than embedding directory credentials in applications
+
+## AWS Security and Compliance Services
+* AWS Security Hub provides a consolidated security posture and supports findings from supported AWS services
+* AWS Firewall Manager centrally administers WAF, Shield Advanced, security groups, and Network Firewall across organizations
+* AWS Artifact provides access to AWS compliance reports and agreements
+* AWS Config evaluates resource configuration and compliance against rules and can detect configuration drift
+
+## AWS WAF, Shield, and Network Firewall
+* AWS WAF filters and inspects web requests using managed, IP, geographic, rate-based, and custom rules
+* AWS Shield Standard provides automatic DDoS protection for AWS resources
+* AWS Shield Advanced provides expanded DDoS protection, cost protection, and AWS DDoS Response Team support
+* AWS Network Firewall provides managed stateful and stateless network inspection for VPC traffic
 
 ## GuardDuty
 Threat detection service that continuously monitors AWS accounts, the data stored in S3 and workloads for malicious activity using machine learning, anomaly detection, threat intelligence 
@@ -594,14 +705,12 @@ Content distribution network (CDN) that makes web / video content load faster by
 * Objects are cached for a TTL
 * Cache can be cleared / invalidated but there is a charge
 * Origin can be a folder in an S3 bucket, EC2, ELB
-* S3 buckets do not have to be public and can limit access to just the distribution with Origin Access Identity (OAI)
+* S3 origins should use Origin Access Control (OAC) instead of public bucket access
 * All HTTP methods are supported via the distribution including PUT and POST
 * Restrict view access via using signed URLs and signed cookies
 * Can further protect using WAF (Web Application Firewall)
 * CNAMES can be specified
-* Use Origin Access Identity (OAI) to access S3 origin and prevent anything else from accessing S3
-    * Signed URLs
-    * Signed Cookies
+* OAC and signed URLs or signed cookies can restrict access to CloudFront content
 * SSL can be a custom certificate
 * Content can be restricted by geography
 * Types of distributions
@@ -614,27 +723,17 @@ Improves the performance of user traffic by up to 60% by using the AWS global ne
 * Customer is provide 2 global static IP addresses to serve as entry points to their applications
 * Automatically re-routes the traffic to the nearest healthy available application endpoint
 
-## Snowball
-Used to move large amounts of data in and out of AWS (mostly S3 and Glacier).  Replaced the Import/Export service). Convenient way to tranfer 100 TB to S3 in a week or less.
-* Snowball
-    * Petabyte scale suitcase for moving data
-    * Simple, fast and secure. Scrubbed by AWS
-    * 50 (42) TB or 80 (72) TB
-* Snowball Edge
-    * Adds compute capacity via Lambda functions
-    * Storage and compute builtin
-    * 100 (83) TB (45) clustered
-    * 5 to 10 devices per cluster
-    * Options for storage (24 vCPU), compute (54 vCPU) or GPU (54 vCPU) optimized
-* Snowmobile
-    * Trucksize Snowball
-    * 100 PB
+## AWS Snow Family
+Provides offline data migration and edge compute.
+* Snowcone is portable for small-scale edge and migration workloads
+* Snowball Edge provides local block or object storage and can run EC2 or Lambda workloads
+* Snowmobile moves extremely large datasets using a ruggedized data-transfer vehicle
 
 ## Route 53
 ### 101
 Domain Name System (DNS) translates IP addresses to human readable friendly names and vice versa
-* IPv4 32-bit address space
-* IPv6 64-bit address space
+* IPv4 uses a 32-bit address space
+* IPv6 uses a 128-bit address space
 * Name servers have the DNS records for a domain
 * Domain registrar 3rd party used to register domains
 * Start of Authority (SOA) contains information about the DNS zone and associated records
@@ -676,6 +775,11 @@ Traffic flow visual editor allows you to create different policies and version t
     * You can create proximities around each region and then set boundaries for routing to each region
 * Multivalue Routing
     * Randomly returns multiple IP addresses up to 8 so if the first is not available the client software will try the rest
+* Route 53 health checks can remove unhealthy endpoints from DNS responses
+* Combine failover routing with health checks for active/passive architectures
+* Geolocation routing selects a response based on the user's location
+* Geoproximity routing supports bias-based geographic traffic distribution
+* Geoproximity routing also supports bias-based routing; use it for geographic traffic distribution or gradual regional changes
 
 ## Databases
 ### 101
@@ -728,7 +832,7 @@ Traffic flow visual editor allows you to create different policies and version t
         * Replicated asynchronously
         * Send read requests to read replicas to improve performance
         * Not for DR
-        * Up to 5 replicas
+        * Replica limits vary by database engine and region
         * Can be used with Multi-AZ
         * Automated backups must be enabled
         * Supported by MySQL, MariaDB, PostgreSQL & Aurora
@@ -750,7 +854,9 @@ NoSQL database
 * Expensive for large number of writes, cheap for large number of reads
 * Read / Write capacity units is the important metric. Scales dynamically as you make the changes
 * Query non-primary key attributes using secondary indices
-* Scales to unlimited but above 10000 write / read capacity unites call AWS support
+* DynamoDB supports on-demand and provisioned capacity modes
+* DynamoDB Streams can trigger Lambda for change-event processing
+* Global tables provide active-active replication across selected Regions
 
 ### RedShift
 Online Analytical Processing (OLAP / Data Warehousing) to analyze massive amounts of data
@@ -776,6 +882,15 @@ Online Analytical Processing (OLAP / Data Warehousing) to analyze massive amount
     * Dense compute (dc): high compute performance but less storage
     * Dense storage (ds): lots of storage
 
+### Purpose-Built Databases
+* Amazon DynamoDB: key-value and document workloads requiring scale and low latency
+* Amazon Aurora: MySQL- or PostgreSQL-compatible relational workloads
+* Amazon RDS: managed commercial and open-source relational engines
+* Amazon ElastiCache: in-memory caching and session or real-time data structures
+* Amazon DocumentDB: MongoDB-compatible document workloads
+* Amazon Neptune: graph workloads
+* Amazon Keyspaces: Apache Cassandra-compatible workloads
+
 ### Elasticache
 Caches are optimized for fast retrieval with the trade off that the data is not durable
 * Great for reducing read stress on a database that is not changing frequently
@@ -784,38 +899,43 @@ Caches are optimized for fast retrieval with the trade off that the data is not 
     * Multi-threaded
     * Simple, fast key/value store
     * Great for caching HTML fragments
-* Redis can be multi-AZ
+* Redis supports replication and optional Multi-AZ for cache availability
     * Replication
     * Snapshots
     * Advanced data structures
     * Very good for leaderboards, geospatial data or unread notifications
+* Cluster mode and read replicas can improve Redis scalability and availability
 
 ### Aurora
 * MySQL & PostgreSQL compatible
 * Commercial DB at minimal cost
-* Scales to over 10TB
-* Scales to 32 CPU / 244GB
 * Keeps 2 copies in each AZ across 3 AZ
 * Up to 15 replicas
 * Can span multiple regions with Aurora Global Database
 * Backups and failover are handled automatically
+* Aurora Serverless v2 scales capacity for intermittent or variable workloads
 
 ### Aurora Serverless
 Automatically starts and scales up to application needs and is good for infrequent, intermittent and unpredictable workloads
 
+### RDS Proxy
+Fully managed database proxy that pools and shares database connections
+* Reduces stress on database engines during application bursts
+* Improves availability for some failover scenarios and integrates with IAM and Secrets Manager
+* Use for applications that open many database connections or frequently recreate connections
+
 ### Database Migration Service
 Helps to migrate database to AWS quickly and securely by allowing the source database to remain fully operational during the migration.
 * Replication can be one time or ongoing
-* Homogenious replication is supported X to X
-* Heterogenous replication is supported in some cases so X to Y
+* Homogeneous migrations move between compatible database engines
+* Heterogeneous migrations move between different database engines
 * Replication to S3 to build data lakes
 * Replication to RedShift to build data warehouses
-* DMS can handle data up to 10 TB and MongoDB
+* DMS performs data migration and ongoing replication
 * Schema Conversion Tool (SCT)
-    * Works with the DSM to support the replication
-    * Supports the schema conversion required for heterogenous migrations
-    * Handles larger migrations and data warehouses
-    * Does not support ongoing replication
+    * Converts database schemas for heterogeneous migrations
+    * Use DMS to move data after or alongside the SCT conversion
+    * SCT does not perform ongoing row-level replication
 
 ## Simple Queuing Service (SQS)
 Distributed queue system for message awaiting processing (always a pull based system). Used for application integration
@@ -834,19 +954,11 @@ Distributed queue system for message awaiting processing (always a pull based sy
     * FIFO queue - guaranteed ordering
         * Limited to 300 transactions / second
 
-## Simple Work Flow (SWF)
-Coordinates work across distributed application components
-* Workers (can be human) are programs that interact with SWF to get tasks, process received tasks and return results
-    * Tasks are assigned only once and never duplicated
-* Deciders are programs that control the coordination of tasks and scheduling according to the application logic
-* Workflow starters initiate the workflow
-* Workflows are scoped in a domain for isolation from other tasks and executions within the same account
-* Maximum workflow duration is 1 year measured in seconds
-* Related workflows are grouped into domains which need to be registered
-* Actors
-    * Workflow starters - initiators
-    * Deciders - flow control
-    * Activity - task doer
+## Messaging and Eventing
+* Amazon SNS provides push-based fanout to multiple subscribers
+* Amazon SQS provides durable pull-based decoupling and buffering
+* Amazon MQ provides managed Apache ActiveMQ or RabbitMQ for migrating applications that use broker protocols
+* Amazon EventBridge provides event routing using rules and event buses
 
 ## CloudFormation
 Used to automate the provisioning of resources in AWS
@@ -868,11 +980,6 @@ Used to automate the provisioning of resources in AWS
     * Resources define what to provision
     * Conditions determine where resources are created and with which attributes
 
-## OpsWorks
-* Orchestration service using Chef or Puppet
-* Chef cookbooks & recipes
-* Puppet manifests
-
 ## Simple Notification Service (SNS)
 Setup operate and publish/push messages from the cloud to subscriber via topics or other applications for integration
 * Platform application endpoint (mobile push), Text (SMS), email (text or JSON), SQS, Lambda or HTTP endpoint (webhooks)
@@ -880,10 +987,11 @@ Setup operate and publish/push messages from the cloud to subscriber via topics 
 * Topics can be encrypted using a KMS key
 * Stored across multiple AZs
 
-## Elastic Transcoder
-Converts media files from one format to another for playing on various platforms (PC, mobile phones, tablets, etc.)
-* Intelligence built in to determine best format for target device
-* Billed per minute and resolution of video output
+## AWS Step Functions
+Serverless workflow orchestration for coordinating distributed applications and microservices
+* Standard workflows provide durable, exactly-once workflow execution with audit history
+* Express workflows provide high-volume, event-driven, short-duration execution
+* Supports sequential, parallel, retry, catch, and wait patterns
 
 ## API Gateway
 Managed service to publish, maintain, monitor and secure APIs at scale
@@ -912,9 +1020,10 @@ Collecting, processing and analyzing streaming data generated continuously from 
 * Makes it easy to analyze and process streaming data
 * Producers send data to streams which are then accessed to by consumers
 * Great way to bring big data (news logs, social media feeds) into the AWS cloud for consumption by RedShift for business intelligence or Elastic Map Reduce for big data processing
-* Course services
+* Core services
     * Streams
         * 24 hour default to seven day (168 hours) retention
+        * Retention can be extended up to 365 days
         * Uses shards
         * Lots of consumers
         * Consumers have to be manually added
@@ -922,7 +1031,7 @@ Collecting, processing and analyzing streaming data generated continuously from 
     * Firehose
         * No data retention
         * Cheaper
-        * Analysed and or sent to another service
+        * Transformed and sent to another service
         * Sends data to S3
         * No need to worry about consumers
         * No shards
@@ -955,6 +1064,9 @@ Build, test and deploy applications quickly using containers
     * Docker client
     * Docker registry / Store / Hub
 * Amazon EC2 Container Registry (ECR) is the AWS Docker Registry
+* Amazon ECS runs containers on EC2 or AWS Fargate
+* Amazon EKS provides managed Kubernetes control planes
+* Amazon ECR stores, manages, and deploys container images
 * Task definitions
     * Required to run Docker containers
     * Task definitions contain instructions
@@ -974,16 +1086,10 @@ Build, test and deploy applications quickly using containers
     * Container agent installed automatically on special ECS AMI (no windows)
     * EC2 instances use IAM roles to access ECS etc.
     * Access to EC2 for ECS is allowed
-
-## Workspaces
-AWS virtual desktop infrastructure integrated with Active Directory for authentication
-* Accessible from Windows, PC, iPAD, etc.
-* Windows 10 or Amazon Linux 2
-* Can be personalized
-* Local administrator available
-* Persistent
-* D:\ automatically backed up every 12 hours
-* No AWS account needed
+* ECS runs containers with EC2 for control or Fargate for serverless infrastructure management
+* EKS runs Kubernetes workloads and is appropriate when Kubernetes APIs or ecosystem tooling are required
+* Lambda is usually simpler for short-lived event-driven functions that fit its runtime model
+* Use Fargate for containers when no EC2 host management is required
 
 ## Active Directory Integration
 * SAML authentication supported
@@ -1006,6 +1112,21 @@ Account management service that enables you to consolidate multiple AWS accounts
 * Manage all features
 * Groupd accounts into Organizational Units (OU) which you can then apply policies to. Typically the separation is based on infrastructure access and security
 * **Control Tower** can help you to get a Landing Zone setup quickly with Organizations with **Config** rules and service control policies to provide guardrails in each account
+
+## AWS Cost Management
+* AWS Cost Explorer helps visualize and analyze AWS spending and forecasts
+* AWS Budgets sets custom cost, usage, or reservation alerts
+* AWS Cost and Usage Report provides detailed cost and usage data for analysis
+* Cost allocation tags and linked accounts support chargeback and cost attribution
+* Compute Savings Plans and EC2 Instance Savings Plans provide different commitment flexibility
+* Compute Savings Plans offer broad flexibility across EC2, Lambda, and Fargate
+* EC2 Instance Savings Plans offer larger savings for commitment to a specific instance family and Region
+* Use Reserved Instances for predictable steady-state capacity when reservation terms match the workload
+* Use Spot for interruptible workloads that can tolerate instance replacement
+* Minimize public, cross-Region, and cross-AZ transfer costs by placing resources appropriately and using VPC endpoints
+* Compare one shared NAT gateway with zonal NAT gateways for cost, availability, and single-AZ failure behavior
+* Use storage lifecycle rules and appropriate S3 storage classes to reduce long-term object storage cost
+* Right-size compute and database resources using utilization metrics and cost-and-usage data
 
 ## AWS Support
 * Basic
